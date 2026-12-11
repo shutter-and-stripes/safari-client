@@ -384,7 +384,7 @@ export const OurStoryPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-center">
             <div className="p-4 bg-white/5 rounded-2xl border border-sand/15">
               <span className="block font-serif text-2xl font-bold text-gold">1%</span>
-              <span className="text-[10px] uppercase tracking-wider text-sand/70">of bookings pledged to community and conservation</span>
+              <span className="text-[10px] uppercase tracking-wider text-sand/70">of revenue pledged to community and conservation</span>
             </div>
             <div className="p-4 bg-white/5 rounded-2xl border border-sand/15">
               <span className="block font-serif text-2xl font-bold text-gold">{YEARS_OF_EXPERIENCE}+</span>
