@@ -6,3 +6,4 @@ Disallow: /login
 Disallow: /register
 
 Sitemap: https://www.shutterandstripessafaris.com/sitemap.xml
+Sitemap: https://www.shutterandstripessafaris.com/blog-sitemap.xml

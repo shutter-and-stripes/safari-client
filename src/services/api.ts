@@ -188,6 +188,16 @@ export const cmsService = {
   }
 };
 
+// Blog admin (public reading uses cmsService.getJournals above)
+export const blogService = {
+  getAll: async () => (await api.get<{ journals: JournalArticle[] }>('/cms/journal/admin/all')).data.journals,
+  create: async (data: object) => (await api.post('/cms/journal', data)).data.journal,
+  update: async (id: string, data: object) => (await api.put(`/cms/journal/${id}`, data)).data.journal,
+  delete: async (id: string) => (await api.delete(`/cms/journal/${id}`)).data,
+  uploadImage: async (file: File) =>
+    (await api.post<{ url: string }>('/cms/journal/image', file, { headers: { 'Content-Type': file.type } })).data.url
+};
+
 // Admin Services
 export const adminService = {
   getStats: async () => {

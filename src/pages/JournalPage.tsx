@@ -4,7 +4,6 @@ import {
   BookOpen, 
   Calendar, 
   Clock, 
-  User, 
   ArrowRight, 
   Tag, 
   Search, 
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { cmsService } from '../services/api';
 import { JournalArticle } from '../types';
+import { BLOG_CATEGORIES, useSeo } from '../lib/blog';
 
 export const JournalPage: React.FC = () => {
   const [journals, setJournals] = useState<JournalArticle[]>([]);
@@ -19,14 +19,13 @@ export const JournalPage: React.FC = () => {
   const [selectedCat, setSelectedCat] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const categories = [
-    'All',
-    'Wildlife',
-    'Photography',
-    'Safari Guide',
-    'Destinations',
-    'Responsible Tourism'
-  ];
+  const categories = ['All', ...BLOG_CATEGORIES];
+
+  useSeo({
+    title: 'Wildlife Blog | Shutter and Stripes',
+    description: 'Tiger safari guides, wildlife photography technique and park entry tips from Madhya Pradesh and Maharashtra.',
+    path: '/journal'
+  });
 
   useEffect(() => {
     const fetchJournals = async () => {
@@ -135,11 +134,6 @@ export const JournalPage: React.FC = () => {
                       <span className="flex items-center space-x-1">
                         <Clock className="w-3 h-3 text-gold" />
                         <span>{article.readTime}</span>
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center space-x-1">
-                        <User className="w-3 h-3 text-gold" />
-                        <span>{article.author}</span>
                       </span>
                     </div>
 

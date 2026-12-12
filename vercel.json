@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/blog-sitemap.xml",
+      "destination": "https://safari-server-ikbh.onrender.com/api/v1/cms/blog-sitemap.xml"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://safari-server-ikbh.onrender.com/api/:path*"
     },

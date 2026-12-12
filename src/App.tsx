@@ -39,6 +39,8 @@ import AdminOurStoryCMSPage from './pages/admin/AdminOurStoryCMSPage';
 import AdminClientStoriesPage from './pages/admin/AdminClientStoriesPage';
 import AdminTeamPage from './pages/admin/AdminTeamPage';
 import AdminTravelersPage from './pages/admin/AdminTravelersPage';
+// Loaded only when opened: its text editor is large and public visitors never need it.
+const AdminBlogPage = React.lazy(() => import('./pages/admin/AdminBlogPage'));
 
 // Scroll to top helper on navigation
 const ScrollToTop: React.FC = () => {
@@ -114,6 +116,7 @@ export const App: React.FC = () => {
           <Route path="/admin/cms" element={<AdminOurStoryCMSPage />} />
           <Route path="/admin/team" element={<AdminTeamPage />} />
           <Route path="/admin/travelers" element={<AdminTravelersPage />} />
+          <Route path="/admin/blog" element={<React.Suspense fallback={null}><AdminBlogPage /></React.Suspense>} />
 
           {/* Fallback */}
           <Route path="*" element={<PublicRoute><NotFoundPage /></PublicRoute>} />

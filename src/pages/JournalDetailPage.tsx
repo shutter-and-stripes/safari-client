@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   Clock, 
-  User, 
   Calendar, 
   ArrowLeft, 
   Share2, 
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cmsService } from '../services/api';
 import { JournalArticle } from '../types';
+import { SITE_URL, toHtml, useSeo } from '../lib/blog';
 
 export const JournalDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -38,31 +38,25 @@ export const JournalDetailPage: React.FC = () => {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  useEffect(() => {
-    if (!article) return;
-    const prevTitle = document.title;
-    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
-      let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-      if (!el) {
-        el = document.createElement('meta');
-        el.setAttribute(attr, key);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
-    const title = article.metaTitle || `${article.title} | Shutter and Stripes`;
-    const description = article.metaDescription || article.excerpt;
-    document.title = title;
-    setMeta('name', 'description', description);
-    if (article.keywords?.length) setMeta('name', 'keywords', article.keywords.join(', '));
-    setMeta('property', 'og:title', title);
-    setMeta('property', 'og:description', description);
-    setMeta('property', 'og:type', 'article');
-    if (article.coverImage) setMeta('property', 'og:image', window.location.origin + article.coverImage);
-    return () => {
-      document.title = prevTitle;
-    };
-  }, [article]);
+  useSeo(article && {
+    title: article.metaTitle || `${article.title} | Shutter and Stripes`,
+    description: article.metaDescription || article.excerpt,
+    path: `/journal/${article.slug}`,
+    image: article.coverImage,
+    keywords: article.keywords,
+    type: 'article',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.metaDescription || article.excerpt,
+      image: new URL(article.coverImage, SITE_URL).href,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt || article.publishedAt,
+      author: { '@type': 'Organization', name: 'Shutter and Stripes' },
+      publisher: { '@type': 'Organization', name: 'Shutter and Stripes' }
+    }
+  });
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -122,14 +116,9 @@ export const JournalDetailPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-forest/10 text-xs text-forest/70">
             <div className="flex items-center space-x-4">
-              <span className="flex items-center space-x-1.5 font-semibold text-forest">
-                <User className="w-3.5 h-3.5 text-gold" />
-                <span>{article.author}</span>
-              </span>
-              <span>•</span>
               <span className="flex items-center space-x-1.5">
                 <Clock className="w-3.5 h-3.5 text-gold" />
-                <span>{article.readTime} read</span>
+                <span>{article.readTime}</span>
               </span>
               <span>•</span>
               <span>
@@ -180,22 +169,11 @@ export const JournalDetailPage: React.FC = () => {
         </div>
 
         {/* Main Article Content */}
-        <div className="prose prose-lg prose-forest max-w-none text-forest/85 leading-relaxed space-y-6 text-base sm:text-lg font-sans">
-          {article.content.split('\n\n').map((block, i) => {
-            const match = /^(#{2,4})\s+(.*)$/.exec(block.trim());
-            if (match) {
-              const level = match[1].length;
-              const Tag = `h${level}` as 'h2' | 'h3' | 'h4';
-              const size = level === 2 ? 'text-2xl sm:text-3xl' : level === 3 ? 'text-xl sm:text-2xl' : 'text-lg';
-              return React.createElement(
-                Tag,
-                { key: i, className: `font-serif font-bold text-forest ${size}` },
-                match[2]
-              );
-            }
-            return <p key={i}>{block.trim()}</p>;
-          })}
-        </div>
+        {/* Saved HTML is cleaned by the server before it is stored (journalController.js). */}
+        <div
+          className="blog-body text-forest/85 leading-relaxed text-base sm:text-lg font-sans"
+          dangerouslySetInnerHTML={{ __html: toHtml(article.content) }}
+        />
 
         {/* CTA to Safari Booking */}
         <div className="mt-12 bg-forest text-sand p-8 rounded-3xl text-center space-y-4">

@@ -84,7 +84,7 @@ export const Footer: React.FC = () => {
             <li><Link to="/destinations" className={linkClass}>Destinations</Link></li>
             <li><Link to="/map" className={linkClass}>Interactive Map</Link></li>
             <li><Link to="/compare" className={linkClass}>Compare Reserves</Link></li>
-            <li><Link to="/journal" className={linkClass}>Wildlife Journal</Link></li>
+            <li><Link to="/journal" className={linkClass}>Blog</Link></li>
             <li><Link to="/gallery" className={linkClass}>Photo Showcase</Link></li>
           </FooterColumn>
 

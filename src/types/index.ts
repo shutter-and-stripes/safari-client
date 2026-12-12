@@ -254,6 +254,9 @@ export interface JournalArticle {
   readTime: string;
   destinationTag?: string;
   publishedAt: string;
+  isPublished?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface FAQItem {
