@@ -62,20 +62,6 @@ export const UPCOMING_TOURS: UpcomingTour[] = [
     instagram: 'https://www.instagram.com/stories/highlights/18118800712963632/',
   },
   {
-    slug: 'pench-mh',
-    dest: 'pench-mh',
-    title: 'Pench Tiger Reserve — Maharashtra',
-    tagline: 'The Kipling Corridor',
-    highlights: ['2 Nights / 3 Days', '4 Safaris (Core & Buffer)', 'Transfers from Nagpur', 'Max 6 pax', 'All Meals'],
-    dates: [
-      { label: '13–15 Nov' },
-      { label: '20–22 Nov' },
-      { label: '27–29 Nov' },
-    ],
-    poster: '/assets/img/instagram/Pench.webp',
-    instagram: 'https://www.instagram.com/stories/highlights/18118800712963632/',
-  },
-  {
     slug: 'umred-karhandla',
     dest: 'umred-karhandla',
     title: 'Umred-Karhandla Wildlife Sanctuary',
