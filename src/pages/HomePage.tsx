@@ -17,20 +17,13 @@ import { Carousel } from '../components/Carousel';
 import { validateName, validateEmail, validatePhone, validateGuests } from '../lib/validation';
 import { FormFieldError } from '../components/common/FormFieldError';
 import { GalleryLightbox } from '../components/GalleryLightbox';
-import { ClientStoriesSection } from '../components/home/ClientStoriesSection';
-import { 
-  ClientStoriesData, 
-  DEFAULT_CLIENT_STORIES_DATA, 
-  normalizeClientStoriesData 
-} from '../lib/clientStories';
 
-// On mobile the card sections loop continuously; at sm the track dissolves
-// (display:contents) so the same cards flow into the grid laid out by the
-// parent. The second copy is hidden at sm so the grid isn't doubled.
+// One row that loops continuously; the second copy makes the wrap seamless.
+// With reduced motion the copy is dropped and the row scrolls by hand.
 const Marquee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="marquee-track flex w-max sm:contents">
+  <div className="marquee-track flex w-max">
     {children}
-    <div className="contents sm:hidden" aria-hidden="true">{children}</div>
+    <div className="contents motion-reduce:hidden" aria-hidden="true">{children}</div>
   </div>
 );
 
@@ -42,8 +35,6 @@ export const HomePage: React.FC = () => {
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [activeGallery, setActiveGallery] = useState<GalleryItem | null>(null);
   const [loading, setLoading] = useState(true);
-  // Client stories are CMS-managed (key `client_stories`); section hides itself while empty.
-  const [clientStories, setClientStories] = useState<ClientStoriesData>(DEFAULT_CLIENT_STORIES_DATA);
 
   // Hero Slider State
   const HERO_SLIDES_DESKTOP = [
@@ -102,21 +93,16 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     Promise.all([
       destinationService.getAll(),
-      cmsService.getGallery({ isFeatured: true })
+      cmsService.getGallery()
     ]).then(([dests, gal]) => {
       setDestinations(dests);
-      setGallery(gal.slice(0, 6));
+      // Featured photos first; the rest fill in so the section is never empty when none are flagged.
+      setGallery([...gal].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured)).slice(0, 9));
       setLoading(false);
     }).catch(err => {
       console.error(err);
       setLoading(false);
     });
-  }, []);
-
-  useEffect(() => {
-    cmsService.getContent('client_stories')
-      .then((data) => setClientStories(data ? normalizeClientStoriesData(data) : DEFAULT_CLIENT_STORIES_DATA))
-      .catch(() => {});
   }, []);
 
   // Package finder state
@@ -222,7 +208,7 @@ export const HomePage: React.FC = () => {
     <div className="bg-sand text-forest min-h-screen">
       
       {/* 01. HERO IMAGE SLIDER */}
-      <section className="relative flex items-end sm:items-center justify-center overflow-hidden w-full h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh] sm:h-auto sm:max-h-none sm:min-h-[520px] sm:aspect-video">
+      <section className="relative flex items-end sm:items-center justify-center overflow-hidden w-full h-[100vh] h-[100dvh] max-h-[100vh] max-h-[100dvh] sm:h-auto sm:max-h-none sm:min-h-[520px] sm:aspect-video border-b-4 border-gold">
         {/* Full-bleed crossfade slider, 4s interval */}
         <div className="absolute inset-0 z-0">
           {heroSlides.map((src, i) => (
@@ -245,9 +231,6 @@ export const HomePage: React.FC = () => {
           
           {/* Subtle top header shade */}
           <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/50 via-black/15 to-transparent pointer-events-none" />
-
-          {/* Seamless bottom fade into page body */}
-          <div className="absolute bottom-0 inset-x-0 h-10 sm:h-28 bg-gradient-to-t from-sand/40 sm:from-sand via-sand/10 sm:via-sand/25 to-transparent pointer-events-none" />
         </div>
 
         {/* Slide indicators (Bottom Right) */}
@@ -466,7 +449,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 07. WILDLIFE PHOTOGRAPHY GALLERY PREVIEW */}
-      <section className="py-20 bg-forest-deep text-sand border-y border-sand/15">
+      <section className="py-20 bg-forest-deep text-sand border-t border-sand/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
             <div>
@@ -486,14 +469,14 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="overflow-hidden sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
+          <div className="[container-type:inline-size] overflow-x-clip motion-reduce:overflow-x-auto">
             <Marquee>
             {gallery.map(item => (
               <button
                 type="button"
                 key={item._id}
                 onClick={() => setActiveGallery(item)}
-                className="shrink-0 mr-6 w-[85vw] sm:mr-0 sm:w-auto relative rounded-2xl overflow-hidden group border border-sand/15 aspect-[4/3] shadow-lg text-left cursor-pointer"
+                className="shrink-0 mr-6 w-[85cqw] sm:w-[calc((100cqw-3rem)/3)] relative rounded-2xl overflow-hidden group border border-sand/15 aspect-[4/3] shadow-lg text-left cursor-pointer"
               >
                 <img 
                   src={item.imageUrl} 
@@ -507,10 +490,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 07b. CLIENT STORIES & INSTAGRAM REELS (CMS-driven, backed by curated defaults) */}
-      <ClientStoriesSection data={clientStories} />
-
-
       <GalleryLightbox
         items={gallery}
         activeItem={activeGallery}
@@ -519,13 +498,15 @@ export const HomePage: React.FC = () => {
       />
 
       {/* 08. FINAL BOOKING CTA */}
-      <section className="py-24 bg-forest text-sand relative overflow-hidden border-t-2 border-gold/40">
+      <section className="py-24 bg-forest-deep text-sand relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="/assets/img/Hero/hero-3.webp" 
             alt="Forest Canopy Wilderness" 
-            className="w-full h-full object-cover brightness-[0.25] contrast-[1.05]" 
+            className="w-full h-full object-cover brightness-[0.4] contrast-[1.05]"
           />
+          {/* Fades the gallery's background into the photo so the two sections read as one */}
+          <div className="absolute inset-x-0 -top-px h-40 bg-gradient-to-b from-forest-deep to-transparent" />
         </div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6 relative z-10">
           <span className="text-xs uppercase tracking-widest-safari text-gold font-bold block drop-shadow">

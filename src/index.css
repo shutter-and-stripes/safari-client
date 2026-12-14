@@ -48,20 +48,20 @@ h1, h2, h3, h4, .font-serif {
   display: none;
 }
 
-/* Continuous mobile card carousel: loops one full set (-50%) each cycle.
+/* Continuous gallery row: loops one full set (-50%) each cycle.
    Cards carry mr-6 (not container gap) so the two halves are equal width and
-   the loop is seamless. Disabled at sm (cards become a grid) and for
-   reduced-motion users. */
+   the loop is seamless. Pauses on hover/focus; off for reduced-motion users. */
 @keyframes marquee-x {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 .marquee-track {
-  animation: marquee-x 40s linear infinite;
+  animation: marquee-x 45s linear infinite;
   will-change: transform;
 }
-@media (min-width: 640px) {
-  .marquee-track { animation: none; }
+.marquee-track:hover,
+.marquee-track:focus-within {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
