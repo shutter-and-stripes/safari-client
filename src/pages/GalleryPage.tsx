@@ -66,15 +66,15 @@ export const GalleryPage: React.FC = () => {
         ) : (
           <PaginatedGrid
             label="Photo gallery"
-            rows={2}
+            rows={3}
             baseCols={2}
-            lgCols={4}
-            gridClassName="grid grid-cols-2 lg:grid-cols-4 gap-6"
+            lgCols={3}
+            gridClassName="grid grid-cols-2 lg:grid-cols-3 gap-6"
             items={filtered.map(item => (
               <div 
                 key={item._id}
                 onClick={() => setActiveItem(item)}
-                className="group relative h-96 rounded-2xl overflow-hidden border border-forest/15 shadow-md hover:shadow-2xl transition-all duration-300 cursor-pointer bg-forest"
+                className="group relative aspect-[3/2] rounded-2xl overflow-hidden border border-forest/15 shadow-md hover:shadow-2xl transition-all duration-300 cursor-pointer bg-forest"
               >
                 <img
                   src={item.imageUrl}

@@ -91,8 +91,10 @@ export const App: React.FC = () => {
           <Route path="/about" element={<PublicRoute><AboutPage /></PublicRoute>} />
           <Route path="/how-it-works" element={<PublicRoute><HowItWorksPage /></PublicRoute>} />
           <Route path="/gallery" element={<PublicRoute><GalleryPage /></PublicRoute>} />
-          <Route path="/journal" element={<PublicRoute><JournalPage /></PublicRoute>} />
-          <Route path="/journal/:slug" element={<PublicRoute><JournalDetailPage /></PublicRoute>} />
+          <Route path="/journal" element={<PublicRoute><JournalPage key="journal" /></PublicRoute>} />
+          <Route path="/journal/:slug" element={<PublicRoute><JournalDetailPage key="journal" /></PublicRoute>} />
+          <Route path="/blog" element={<PublicRoute><JournalPage key="blog" blog /></PublicRoute>} />
+          <Route path="/blog/:slug" element={<PublicRoute><JournalDetailPage key="blog" blog /></PublicRoute>} />
           <Route path="/responsible-tourism" element={<PublicRoute><ResponsibleTourismPage /></PublicRoute>} />
           <Route path="/client-stories" element={<PublicRoute><ClientStoriesPage /></PublicRoute>} />
           <Route path="/faqs" element={<PublicRoute><FAQPage /></PublicRoute>} />

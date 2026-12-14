@@ -142,13 +142,7 @@ export const ClientStoriesPage: React.FC = () => {
                     </button>
 
                     {/* Bottom Overlay Info on Video */}
-                    <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between text-white text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white shrink-0 shadow">
-                          <InstagramIcon className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="font-bold text-white drop-shadow">@shutterandstripes</span>
-                      </div>
+                    <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-end text-white text-xs">
                       <span className="font-semibold text-sand/80 hidden sm:inline drop-shadow flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-gold" />
                         {story.reserve}

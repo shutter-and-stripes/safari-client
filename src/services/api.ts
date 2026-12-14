@@ -158,6 +158,8 @@ export const cmsService = {
     const res = await api.get<{ success: boolean; journal: JournalArticle }>(`/cms/journal/${slug}`);
     return res.data.journal;
   },
+  getBlogs: async () => (await api.get<{ journals: JournalArticle[] }>('/cms/blog')).data.journals,
+  getBlogBySlug: async (slug: string) => (await api.get<{ journal: JournalArticle }>(`/cms/blog/${slug}`)).data.journal,
   getFAQs: async (params?: { category?: string }) => {
     const res = await api.get<{ success: boolean; faqs: FAQItem[] }>('/cms/faqs', { params });
     return res.data.faqs;
@@ -188,14 +190,14 @@ export const cmsService = {
   }
 };
 
-// Blog admin (public reading uses cmsService.getJournals above)
+// Blog admin (public reading uses cmsService.getBlogs above)
 export const blogService = {
-  getAll: async () => (await api.get<{ journals: JournalArticle[] }>('/cms/journal/admin/all')).data.journals,
-  create: async (data: object) => (await api.post('/cms/journal', data)).data.journal,
-  update: async (id: string, data: object) => (await api.put(`/cms/journal/${id}`, data)).data.journal,
-  delete: async (id: string) => (await api.delete(`/cms/journal/${id}`)).data,
+  getAll: async () => (await api.get<{ journals: JournalArticle[] }>('/cms/blog/admin/all')).data.journals,
+  create: async (data: object) => (await api.post('/cms/blog', data)).data.journal,
+  update: async (id: string, data: object) => (await api.put(`/cms/blog/${id}`, data)).data.journal,
+  delete: async (id: string) => (await api.delete(`/cms/blog/${id}`)).data,
   uploadImage: async (file: File) =>
-    (await api.post<{ url: string }>('/cms/journal/image', file, { headers: { 'Content-Type': file.type } })).data.url
+    (await api.post<{ url: string }>('/cms/blog/image', file, { headers: { 'Content-Type': file.type } })).data.url
 };
 
 // Admin Services

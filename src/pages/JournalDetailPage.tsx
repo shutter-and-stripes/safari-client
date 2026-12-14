@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   Clock, 
+  User, 
   Calendar, 
   ArrowLeft, 
   Share2, 
@@ -14,7 +15,8 @@ import { cmsService } from '../services/api';
 import { JournalArticle } from '../types';
 import { SITE_URL, toHtml, useSeo } from '../lib/blog';
 
-export const JournalDetailPage: React.FC = () => {
+export const JournalDetailPage: React.FC<{ blog?: boolean }> = ({ blog = false }) => {
+  const base = blog ? '/blog' : '/journal';
   const { slug } = useParams<{ slug: string }>();
   const [article, setArticle] = useState<JournalArticle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,7 +28,7 @@ export const JournalDetailPage: React.FC = () => {
       if (!slug) return;
       try {
         setLoading(true);
-        const data = await cmsService.getJournalBySlug(slug);
+        const data = await (blog ? cmsService.getBlogBySlug(slug) : cmsService.getJournalBySlug(slug));
         setArticle(data);
       } catch (err: any) {
         setError(err.message || 'Article could not be found.');
@@ -41,7 +43,7 @@ export const JournalDetailPage: React.FC = () => {
   useSeo(article && {
     title: article.metaTitle || `${article.title} | Shutter and Stripes`,
     description: article.metaDescription || article.excerpt,
-    path: `/journal/${article.slug}`,
+    path: `${base}/${article.slug}`,
     image: article.coverImage,
     keywords: article.keywords,
     type: 'article',
@@ -53,7 +55,7 @@ export const JournalDetailPage: React.FC = () => {
       image: new URL(article.coverImage, SITE_URL).href,
       datePublished: article.publishedAt,
       dateModified: article.updatedAt || article.publishedAt,
-      author: { '@type': 'Organization', name: 'Shutter and Stripes' },
+      author: blog ? { '@type': 'Organization', name: 'Shutter and Stripes' } : { '@type': 'Person', name: article.author },
       publisher: { '@type': 'Organization', name: 'Shutter and Stripes' }
     }
   });
@@ -77,8 +79,8 @@ export const JournalDetailPage: React.FC = () => {
     return (
       <div className="bg-sand min-h-screen pt-36 pb-20 container mx-auto px-4 text-center">
         <h2 className="font-serif text-2xl font-bold text-forest mb-4">Article Not Found</h2>
-        <Link to="/journal" className="text-earth underline text-sm font-semibold">
-          Return to Journal
+        <Link to={base} className="text-earth underline text-sm font-semibold">
+          {blog ? 'Return to Blog' : 'Return to Journal'}
         </Link>
       </div>
     );
@@ -90,11 +92,11 @@ export const JournalDetailPage: React.FC = () => {
         
         {/* Back Link */}
         <Link
-          to="/journal"
+          to={base}
           className="inline-flex items-center space-x-2 text-forest/70 hover:text-forest text-xs font-bold uppercase tracking-wider mb-8 transition"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Dispatches</span>
+          <span>{blog ? 'Back to Blog' : 'Back to All Dispatches'}</span>
         </Link>
 
         {/* Header Block */}
@@ -116,6 +118,15 @@ export const JournalDetailPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-forest/10 text-xs text-forest/70">
             <div className="flex items-center space-x-4">
+              {!blog && (
+                <>
+                  <span className="flex items-center space-x-1.5 font-semibold text-forest">
+                    <User className="w-3.5 h-3.5 text-gold" />
+                    <span>{article.author}</span>
+                  </span>
+                  <span>•</span>
+                </>
+              )}
               <span className="flex items-center space-x-1.5">
                 <Clock className="w-3.5 h-3.5 text-gold" />
                 <span>{article.readTime}</span>

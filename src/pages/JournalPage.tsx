@@ -4,6 +4,7 @@ import {
   BookOpen, 
   Calendar, 
   Clock, 
+  User, 
   ArrowRight, 
   Tag, 
   Search, 
@@ -11,27 +12,30 @@ import {
 } from 'lucide-react';
 import { cmsService } from '../services/api';
 import { JournalArticle } from '../types';
-import { BLOG_CATEGORIES, useSeo } from '../lib/blog';
+import { useSeo } from '../lib/blog';
 
-export const JournalPage: React.FC = () => {
+// Used for both /journal and /blog. They show different posts (different database tables).
+export const JournalPage: React.FC<{ blog?: boolean }> = ({ blog = false }) => {
+  const base = blog ? '/blog' : '/journal';
   const [journals, setJournals] = useState<JournalArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCat, setSelectedCat] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const categories = ['All', ...BLOG_CATEGORIES];
-
-  useSeo({
-    title: 'Wildlife Blog | Shutter and Stripes',
-    description: 'Tiger safari guides, wildlife photography technique and park entry tips from Madhya Pradesh and Maharashtra.',
-    path: '/journal'
-  });
+  const categories = [
+    'All',
+    'Wildlife',
+    'Photography',
+    'Safari Guide',
+    'Destinations',
+    'Responsible Tourism'
+  ];
 
   useEffect(() => {
     const fetchJournals = async () => {
       try {
         setLoading(true);
-        const data = await cmsService.getJournals();
+        const data = await (blog ? cmsService.getBlogs() : cmsService.getJournals());
         setJournals(data);
       } catch (err) {
         console.error(err);
@@ -41,6 +45,14 @@ export const JournalPage: React.FC = () => {
     };
     fetchJournals();
   }, []);
+
+  useSeo(blog
+    ? { title: 'Blog | Shutter and Stripes', description: 'Blog by Shutter and Stripes.', path: base }
+    : {
+        title: 'Wildlife Journal | Shutter and Stripes',
+        description: 'In-depth guides to tiger tracking, ethical wildlife camera technique, seasonal park entry logistics, and conservation field reports from Madhya Pradesh and Maharashtra.',
+        path: base
+      });
 
   const filtered = journals.filter(j => {
     const matchesCat = selectedCat === 'All' || j.category.toLowerCase() === selectedCat.toLowerCase();
@@ -55,6 +67,9 @@ export const JournalPage: React.FC = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
+        {blog ? (
+          <h1 className="font-serif text-4xl sm:text-5xl text-forest font-bold tracking-tight mb-12">Blog</h1>
+        ) : (
         <div className="max-w-3xl mb-12">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-forest/10 border border-forest/20 text-forest text-xs font-semibold uppercase tracking-widest mb-4">
             <BookOpen className="w-3.5 h-3.5 text-gold" />
@@ -67,6 +82,7 @@ export const JournalPage: React.FC = () => {
             In-depth guides to tiger tracking, ethical wildlife camera technique, seasonal park entry logistics, and conservation field reports from Madhya Pradesh and Maharashtra.
           </p>
         </div>
+        )}
 
         {/* Filter and Search Bar */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10 pb-4 border-b border-forest/10">
@@ -106,7 +122,7 @@ export const JournalPage: React.FC = () => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-forest/10">
-            <p className="text-forest/70 text-sm">No journal articles match your query.</p>
+            <p className="text-forest/70 text-sm">{blog ? 'No blog posts match your query.' : 'No journal articles match your query.'}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -135,10 +151,19 @@ export const JournalPage: React.FC = () => {
                         <Clock className="w-3 h-3 text-gold" />
                         <span>{article.readTime}</span>
                       </span>
+                      {!blog && (
+                        <>
+                          <span>•</span>
+                          <span className="flex items-center space-x-1">
+                            <User className="w-3 h-3 text-gold" />
+                            <span>{article.author}</span>
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <h2 className="font-serif text-xl font-bold text-forest mb-2 group-hover:text-gold transition leading-snug">
-                      <Link to={`/journal/${article.slug}`}>
+                      <Link to={`${base}/${article.slug}`}>
                         {article.title}
                       </Link>
                     </h2>
@@ -154,7 +179,7 @@ export const JournalPage: React.FC = () => {
                     {new Date(article.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                   <Link
-                    to={`/journal/${article.slug}`}
+                    to={`${base}/${article.slug}`}
                     className="text-xs uppercase font-bold tracking-wider text-forest group-hover:text-gold transition flex items-center space-x-1"
                   >
                     <span>Read Article</span>
