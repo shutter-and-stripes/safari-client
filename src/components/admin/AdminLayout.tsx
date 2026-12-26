@@ -17,7 +17,8 @@ import {
   UserCheck,
   ChevronRight,
   Sparkles,
-  Newspaper
+  Newspaper,
+  CalendarDays
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -72,6 +73,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       items: [
         { label: 'Reserves & Sanctuaries', path: '/admin/destinations', icon: MapPin, roles: CONTENT, desc: '17 reserves & zones' },
         { label: 'Safari Packages', path: '/admin/safaris', icon: Compass, roles: CONTENT, desc: 'Pricing tiers & inclusions' },
+        { label: 'Upcoming Tours', path: '/admin/tours', icon: CalendarDays, roles: CONTENT, desc: 'Add, edit & mark sold out' },
         { label: 'Client Stories & Reels', path: '/admin/stories', icon: Sparkles, roles: CONTENT, desc: 'Reels, videos & reviews' },
         { label: 'Website CMS & Story', path: '/admin/cms', icon: FileEdit, roles: CONTENT, desc: 'Founders story & ethics' },
         { label: 'Blog Posts', path: '/admin/blog', icon: Newspaper, roles: CONTENT, desc: 'Write, edit & SEO' },

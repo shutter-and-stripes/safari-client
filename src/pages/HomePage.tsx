@@ -10,7 +10,7 @@ import { Destination, GalleryItem } from '../types';
 import { destinationService, cmsService } from '../services/api';
 import { SafariCalendar } from '../components/SafariCalendar';
 import { stateCode, YEARS_OF_EXPERIENCE } from '../lib/site';
-import { UPCOMING_TOURS } from '../lib/upcomingTours';
+import { useUpcomingTours } from '../lib/upcomingTours';
 import { UpcomingToursSlider } from '../components/upcoming/UpcomingToursSlider';
 import InstagramIcon from '../components/InstagramIcon';
 import { Carousel } from '../components/Carousel';
@@ -104,6 +104,8 @@ export const HomePage: React.FC = () => {
       setLoading(false);
     });
   }, []);
+
+  const tours = useUpcomingTours();
 
   // Package finder state
   const [searchState, setSearchState] = useState('');
@@ -357,19 +359,20 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 04c. UPCOMING TOURS SLIDER */}
-      <section className="py-20 bg-forest-deep text-sand border-y border-gold/30">
+      {/* 04c. UPCOMING TOURS SLIDER (hidden when the admin has removed every tour) */}
+      {tours?.length !== 0 && <section className="py-20 bg-forest-deep text-sand border-y border-gold/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <UpcomingToursSlider
-            tours={UPCOMING_TOURS}
+            tours={tours ?? []}
             theme="dark"
             title="Upcoming Tours"
             subtitle="Fixed-date group departures and themed escapes — small groups, confirmed permits, and every seat booked with the forest department in advance."
             eyebrow="The Safari Calendar · Limited Seats"
             showViewAll={true}
           />
+          {!tours && <p className="text-xs text-sand/70">Loading tours...</p>}
         </div>
-      </section>
+      </section>}
 
       {/* 04b. WHY TRAVEL WITH US */}
       <section className="py-20 bg-sand-warm border-y border-forest/10">

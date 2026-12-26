@@ -13,13 +13,14 @@ import {
 import { cmsService } from '../services/api';
 import { validateName, validateEmail, validatePhone, validateRequired } from '../lib/validation';
 import { FormFieldError } from '../components/common/FormFieldError';
-import { UPCOMING_TOURS, getUpcomingTour } from '../lib/upcomingTours';
+import { useUpcomingTours } from '../lib/upcomingTours';
 import { UpcomingToursSlider } from '../components/upcoming/UpcomingToursSlider';
 import InstagramIcon from '../components/InstagramIcon';
 
 export const UpcomingTourPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
-  const tour = slug ? getUpcomingTour(slug) : undefined;
+  const tours = useUpcomingTours();
+  const tour = slug ? tours?.find(t => t.slug === slug) : undefined;
   const isHubView = !slug;
 
   const [form, setForm] = useState({ name: '', email: '', phone: '', preferredDates: '', message: '' });
@@ -92,9 +93,12 @@ export const UpcomingTourPage: React.FC = () => {
             </p>
           </div>
 
+          {!tours && <p className="text-sm text-forest/70">Loading tours...</p>}
+          {tours?.length === 0 && <p className="text-sm text-forest/70">No upcoming departures right now. Please check back soon.</p>}
+
           {/* 2x2 Grid on Mobile, 3x3 on Desktop */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-8">
-            {UPCOMING_TOURS.map(t => (
+            {tours?.map(t => (
               <article
                 key={t.slug}
                 className="bg-forest rounded-xl sm:rounded-2xl overflow-hidden border border-sand/15 shadow-lg flex flex-col hover:border-gold/50 transition-colors"
@@ -115,7 +119,7 @@ export const UpcomingTourPage: React.FC = () => {
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-gold text-forest text-[8px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded sm:rounded-md shadow">
-                    Upcoming Tour
+                    {t.status === 'sold_out' ? 'Sold Out' : 'Upcoming Tour'}
                   </span>
                   <span className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-black/55 backdrop-blur-sm text-sand p-1 sm:p-1.5 rounded-full border border-white/20">
                     <InstagramIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -125,13 +129,15 @@ export const UpcomingTourPage: React.FC = () => {
                 {/* Actions: Explore Now & Instagram */}
                 <div className="p-2.5 sm:p-4">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
-                    <Link
+                    {t.status === 'sold_out' ? (
+                      <span className="flex-1 text-center py-2 px-2 sm:py-2.5 sm:px-3 border border-gold/50 text-gold font-bold rounded-lg sm:rounded text-[11px] sm:text-xs">Sold Out</span>
+                    ) : <Link
                       to={`/upcoming-tours/${t.slug}`}
                       className="flex-1 text-center py-2 px-2 sm:py-2.5 sm:px-3 bg-gold text-forest font-bold rounded-lg sm:rounded text-[11px] sm:text-xs hover:bg-gold-light transition-colors flex items-center justify-center gap-1 sm:gap-1.5"
                     >
                       <span>Explore Now</span>
                       <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                    </Link>
+                    </Link>}
                     <a
                       href={t.instagram}
                       target="_blank"
@@ -149,6 +155,10 @@ export const UpcomingTourPage: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (!tours) {
+    return <div className="bg-sand min-h-screen pt-36 pb-20 text-center text-sm text-forest/70">Loading tour...</div>;
   }
 
   if (!tour) {
@@ -201,7 +211,7 @@ export const UpcomingTourPage: React.FC = () => {
                   />
                 </div>
                 <span className="absolute top-4 left-4 bg-gold text-forest text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-md shadow">
-                  Upcoming Tour
+                  {tour.status === 'sold_out' ? 'Sold Out' : 'Upcoming Tour'}
                 </span>
               </div>
               <a
@@ -269,7 +279,13 @@ export const UpcomingTourPage: React.FC = () => {
 
             {/* General enquiry form */}
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-forest/15 shadow-xl">
-              {submitted ? (
+              {tour.status === 'sold_out' ? (
+                <div className="py-6 text-center space-y-2">
+                  <h2 className="font-serif text-2xl font-bold text-forest">Sold Out</h2>
+                  <p className="text-forest/70 text-sm">This trip is fully booked and no longer accepting reservations.</p>
+                  <Link to="/upcoming-tours" className="inline-block pt-2 text-xs font-bold text-earth hover:underline">See all tours</Link>
+                </div>
+              ) : submitted ? (
                 <div className="py-12 text-center space-y-4">
                   <div className="w-16 h-16 rounded-full bg-forest text-gold flex items-center justify-center mx-auto shadow-md">
                     <CheckCircle2 className="w-8 h-8" />

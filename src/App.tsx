@@ -24,6 +24,7 @@ import ClientStoriesPage from './pages/ClientStoriesPage';
 import FAQPage from './pages/FAQPage';
 import ContactPage from './pages/ContactPage';
 import UpcomingTourPage from './pages/UpcomingTourPage';
+import AdminToursPage from './pages/admin/AdminToursPage';
 import BookingPage from './pages/BookingPage';
 import LoginPage from './pages/LoginPage';
 import TrackBookingPage from './pages/TrackBookingPage';
@@ -113,6 +114,7 @@ export const App: React.FC = () => {
           <Route path="/admin/bookings" element={<AdminBookingsPage />} />
           <Route path="/admin/destinations" element={<AdminDestinationsPage />} />
           <Route path="/admin/safaris" element={<AdminSafarisPage />} />
+          <Route path="/admin/tours" element={<AdminToursPage />} />
           <Route path="/admin/inquiries" element={<AdminInquiriesPage />} />
           <Route path="/admin/stories" element={<AdminClientStoriesPage />} />
           <Route path="/admin/cms" element={<AdminOurStoryCMSPage />} />

@@ -154,7 +154,7 @@ export const UpcomingToursSlider: React.FC<UpcomingToursSliderProps> = ({
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <span className="absolute top-3 left-3 bg-gold text-forest text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
-                Upcoming Tour
+                {tour.status === 'sold_out' ? 'Sold Out' : 'Upcoming Tour'}
               </span>
               <span className="absolute top-3 right-3 bg-black/55 backdrop-blur-sm text-sand p-1.5 rounded-full border border-white/20">
                 <InstagramIcon className="w-3.5 h-3.5" />
@@ -164,13 +164,15 @@ export const UpcomingToursSlider: React.FC<UpcomingToursSliderProps> = ({
             {/* Actions: Explore Now & Instagram */}
             <div className="p-4">
               <div className="flex items-center gap-2">
-                <Link
+                {tour.status === 'sold_out' ? (
+                  <span className="flex-1 text-center py-2.5 px-3 border border-gold/50 text-gold font-bold rounded text-xs">Sold Out</span>
+                ) : <Link
                   to={`/upcoming-tours/${tour.slug}`}
                   className="flex-1 text-center py-2.5 px-3 bg-gold text-forest font-bold rounded text-xs hover:bg-gold-light transition-colors flex items-center justify-center gap-1.5"
                 >
                   <span>Explore Now</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                </Link>}
                 <a
                   href={tour.instagram}
                   target="_blank"

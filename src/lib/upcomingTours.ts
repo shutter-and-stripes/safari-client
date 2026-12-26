@@ -1,3 +1,8 @@
+import { useEffect, useState } from 'react';
+import { cmsService } from '../services/api';
+
+export type TourStatus = 'enquiry' | 'sold_out';
+
 export interface UpcomingTourDate {
   label: string;
   note?: string;
@@ -23,6 +28,8 @@ export interface ParkReference {
 export interface UpcomingTour {
   slug: string;
   dest: string;
+  /** Set in the admin panel. Missing means open for enquiry. */
+  status?: TourStatus;
   title: string;
   tagline: string;
   subtitle?: string;
@@ -41,7 +48,7 @@ export interface UpcomingTour {
   founderNote?: FounderNote;
 }
 
-// ponytail: hand-maintained list; move to the DB/admin if tours become editable
+// Starting list, used until tours are first saved in the admin panel (/admin/tours) or if the API is unreachable.
 export const UPCOMING_TOURS: UpcomingTour[] = [
   {
     slug: 'tadoba-andhari',
@@ -87,7 +94,31 @@ export const UPCOMING_TOURS: UpcomingTour[] = [
     poster: '/assets/img/instagram/Tadoba-Andhari-Full-Day.webp',
     instagram: 'https://www.instagram.com/stories/highlights/18118800712963632/',
   },
+  {
+    slug: 'the-tigress-trails',
+    dest: 'the-tigress-trails',
+    status: 'sold_out',
+    title: 'The Tigress Trails',
+    tagline: "Our women's only safari",
+    highlights: ['Women-only safari', 'Small group of 5', 'All 5 seats booked'],
+    dates: [{ label: '27 December 2026', note: 'The Tigress Trails · Women-Only' }],
+    poster: '/assets/img/instagram/Tigress-Trails.jpg',
+    instagram: 'https://www.instagram.com/p/DhIe_WVhq4c/',
+  },
 ];
 
-export const getUpcomingTour = (slug?: string): UpcomingTour | undefined =>
-  UPCOMING_TOURS.find(t => t.slug === slug);
+export const TOURS_KEY = 'upcoming_tours';
+
+export const fetchTours = async (): Promise<UpcomingTour[]> => {
+  const saved = await cmsService.getContent(TOURS_KEY);
+  return Array.isArray(saved?.tours) ? saved.tours : UPCOMING_TOURS;
+};
+
+/** Tours for the public pages; null while loading. */
+export const useUpcomingTours = (): UpcomingTour[] | null => {
+  const [tours, setTours] = useState<UpcomingTour[] | null>(null);
+  useEffect(() => {
+    fetchTours().then(setTours).catch(() => setTours(UPCOMING_TOURS));
+  }, []);
+  return tours;
+};
