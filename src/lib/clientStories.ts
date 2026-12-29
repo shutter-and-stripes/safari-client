@@ -31,7 +31,7 @@ export const DEFAULT_CLIENT_STORIES: ClientStory[] = [
     location: '',
     reserve: 'Tadoba-Andhari Tiger Reserve',
     safariType: '',
-    quote: 'From Israel to the heart of Tadoba — hear it from our guests themselves! Their genuine experience, their words and memories made in the wild with Shutter & Stripes.',
+    quote: 'From Israel to the heart of Tadoba — hear it from our guests themselves! Their genuine experience, their words and memories made in the wild with Shutter and Stripes.',
     rating: 5,
     mediaType: 'reel',
     videoUrl: '/assets/video/tadoba-guests-reel.mp4',
